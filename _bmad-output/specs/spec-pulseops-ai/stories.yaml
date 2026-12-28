@@ -1,0 +1,133 @@
+- id: "1"
+  title: AI Infrastructure & Telemetry Pipeline
+  description: >-
+    Set up the agent framework, telemetry ingestion pipeline (logs, metrics,
+    runtime snapshots, topology metadata), and the pluggable BYOM inference
+    gateway. No user-facing features — every subsequent story depends on this
+    foundation.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Ingestion adapters must support both containerized and VM-based runtime
+    deployments. Design the agent framework so Phase 2 automated remediation
+    plugins can attach without architectural rewrites. Enforce the BYOM
+    constraint: support local and customer-managed VPC inference endpoints with
+    no mandatory external SaaS LLM dependency.
+
+- id: "2"
+  title: Operations Console Embedding & Shell UI
+  description: >-
+    Integrate the AI panel into the existing operations console: landing entry
+    point, collapsible side-panel surface, RBAC gates, and audit logging
+    skeleton. All subsequent stories render inside this shell.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    The AI panel must mount into an existing console without requiring a full
+    platform reinstall. Integrate RBAC directly with existing console roles —
+    do not introduce a separate user store. Emit audit log entries for every
+    AI panel action from the start, even before the log viewer UI ships.
+
+- id: "3"
+  title: Agentic Monitoring — Proactive Anomaly Detection (CAP-1)
+  description: >-
+    Continuously monitor services, runtimes, GC behavior, connection pools,
+    thread pools, and queues; detect anomalies and emit proactive alerts with
+    impact assessments inside the console AI panel.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Phase 1 ships warnings and alerts only — no automated configuration changes
+    (constraint: HITL gate). Every alert must include: affected resource name,
+    anomaly type, severity, and an "open investigation" action that seeds
+    story 4. Cover priority classes: OOM trend, GC degradation, connection pool
+    exhaustion, thread pool saturation, slow requests, and session leaks.
+
+- id: "4"
+  title: Agentic Response — Root Cause Analysis & Recommendations (CAP-2)
+  description: >-
+    From an active alert or manually opened investigation, correlate logs,
+    metrics, traces, and topology to produce a root-cause explanation with
+    confidence rating, cited evidence, and recommended next actions.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Root cause output must cite the specific log lines, metrics, or topology
+    facts used as evidence — never a black-box verdict. Always display a
+    confidence rating. Attach a risk annotation to every recommendation before
+    surfacing it as actionable. Link recommendations to scoped scripts
+    (story 7) or cited documentation (story 6) where applicable.
+
+- id: "5"
+  title: Investigation Lifecycle Management (CAP-4)
+  description: >-
+    Full open/track/close/reopen investigation lifecycle with episodic memory
+    across sessions, RBAC-gated actions, and an exportable audit trail of
+    every action taken and every AI recommendation shown.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    An investigation resumed on a different day must restore full context
+    without re-running analysis. Support human-readable audit exports (PDF or
+    structured Markdown) and optionally JSON. Only admin roles may
+    open/close investigations; read-only roles may view. Persist episodic
+    memory server-side, never solely in browser localStorage.
+
+- id: "6"
+  title: Agentic Assistance — Natural Language Q&A & Docs (CAP-3)
+  description: >-
+    Natural-language Q&A for operations questions grounded in official docs,
+    runbooks, and best practices, with document-name citations in every answer
+    that draws on a source.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Cite every source by document name and section where available. Scope
+    answers automatically to the active investigation's topology when one is
+    open. Remediation script generation is intentionally excluded from this
+    story — it ships in story 7.
+
+- id: "7"
+  title: Scoped Remediation Script Generation (CAP-7 + CAP-3 completion)
+  description: >-
+    Generate, explain, and present remediation and diagnostic scripts grounded
+    in live environment topology (actual server, cluster, and resource names);
+    operators review the explanation before copying or downloading.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Always populate scripts with real resource names from the connected
+    topology — never generic placeholders. Render a plain-language explanation
+    and risk annotation before any copy/download control. No direct script
+    execution in Phase 1 (constraint: HITL gate). Support clipboard copy and
+    script file download.
+
+- id: "8"
+  title: Custom Documentation Upload (CAP-6)
+  description: >-
+    Allow admins to upload organization-specific runbooks, architecture docs,
+    and policies so the AI uses them as additional RAG context and cites them
+    by filename in Q&A and recommendations.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Cite uploaded files by their original filename (never opaque IDs). Support
+    PDF, plain text, and Markdown at minimum. Restrict upload/delete to admin
+    roles while allowing read-only visibility across the team. Store documents
+    locally inside the deployment boundary (constraint: air-gap compatible).
+
+- id: "9"
+  title: Support Ticket & Handover Assist (CAP-5)
+  description: >-
+    From an active investigation, compile a pre-populated issue ticket or
+    vendor support bundle containing diagnostics, symptoms, and environment
+    metadata in fewer steps than manual escalation.
+  spec_checkpoint: false
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Pre-populate runtime version, OS, affected service/cluster names, the AI
+    root-cause summary, and attached diagnostic artifacts. Keep the workflow
+    inside the console panel without forcing external redirects. Integrate via
+    API when available, with a clean copyable Markdown/text fallback for
+    air-gapped environments. This is the final Phase 1 story — done_checkpoint
+    marks the Phase 1 review gate.
